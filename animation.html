@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS + JS Triggered Animation</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      gap: 24px;
+    }
+
+    .stage {
+      width: 320px;
+      height: 180px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .box {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #0f172a;
+      user-select: none;
+    }
+
+    /* CSS defines how the animation looks, how long it lasts, and its easing */
+    @keyframes popAndSpin {
+      0% {
+        transform: scale(1) rotate(0deg) translateY(0);
+      }
+      40% {
+        transform: scale(1.35) rotate(180deg) translateY(-18px);
+      }
+      75% {
+        transform: scale(0.92) rotate(340deg) translateY(6px);
+      }
+      100% {
+        transform: scale(1) rotate(360deg) translateY(0);
+      }
+    }
+
+    .box.animate {
+      animation-name: popAndSpin;
+      animation-duration: 700ms;
+      animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation-fill-mode: both;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #38bdf8;
+      color: #0f172a;
+    }
+
+    button.secondary {
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div id="targetBox" class="box">GO</div>
+  </div>
+
+  <div class="controls">
+    <button id="triggerBtn" type="button">Trigger Animation</button>
+    <button id="resetBtn" class="secondary" type="button">Reset</button>
+  </div>
+
+  <div class="hint">Click the button, press <strong>Space</strong>, or simulate an external event.</div>
+
+  <script>
+    const box = document.getElementById("targetBox");
+    const triggerBtn = document.getElementById("triggerBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function playAnimation() {
+      // Remove and re-add the class so repeated triggers replay cleanly
+      box.classList.remove("animate");
+      void box.offsetWidth; // Forces a reflow so the browser restarts the CSS animation
+      box.classList.add("animate");
+    }
+
+    function resetAnimation() {
+      box.classList.remove("animate");
+    }
+
+    // 1. Trigger on button click
+    triggerBtn.addEventListener("click", playAnimation);
+    resetBtn.addEventListener("click", resetAnimation);
+
+    // 2. Trigger on keyboard input (Spacebar)
+    document.addEventListener("keydown", (event) => {
+      if (event.code === "Space") {
+        event.preventDefault();
+        playAnimation();
+      }
+    });
+
+    // Clean up the class automatically once CSS finishes the animation
+    box.addEventListener("animationend", () => {
+      box.classList.remove("animate");
+    });
+
+    // 3. Example: Trigger from another service / async event (e.g., WebSocket, API, or timer)
+    // Replace setTimeout with a message callback from your API, WebSocket, or event bus:
+    // socket.addEventListener("message", () => playAnimation());
+    setTimeout(() => {
+      // Simulated external event after 1.5s on initial load
+      // playAnimation();
+    }, 1500);
+  </script>
+</body>
+</html>
